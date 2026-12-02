@@ -6,6 +6,12 @@ ns.L = {
     SKIP_FORMAT = "%s (No Confirm)",  -- %s = 원래 버튼 글자 (Create/Recraft)
     CRAFT = "Create",
     COMPLETE_HINT = "Click below to complete the order.",
-    RESET_DONE = "GatheredOrderButtons: panel position, minimize state and opacity have been reset.",
-    SLASH_USAGE = "GatheredOrderButtons: /gob reset (or /gatheredorderbuttons reset) - reset panel position, minimize state and opacity",
+    RESET_DONE = "GatheredOrderButtons: panel position, minimize state, opacity and display settings have been reset.",
+    SLASH_USAGE = "GatheredOrderButtons: /gob reset (or /gatheredorderbuttons reset) - reset panel position, minimize state, opacity and display settings",
+    REWARD_LABEL = "Reward:",
+    COST_LABEL = "My reagents:",
+    COST_UNAVAILABLE = "Unavailable",
+    COST_PARTIAL = "(some prices missing)",
+    TOGGLE_REWARDS = "Show/hide rewards",
+    TOGGLE_COST = "Show/hide my reagent cost\n(Auctionator prices, customer-provided reagents excluded)",
 }
