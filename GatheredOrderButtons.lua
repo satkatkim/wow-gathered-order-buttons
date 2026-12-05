@@ -2,8 +2,9 @@
 -- 버튼은 왼쪽 정렬된 고정 칸에 진행 단계별로 바뀌어 나타나므로, 주문 하나를 마우스 이동 없이 처리할 수 있다.
 --   1줄: 뒤로 → 주문 취소 → (제작 후) 주문 완료 안내 문구
 --   2줄: 주문 시작 → 제작 (확인 생략) | 제작 → 주문 완료
---   (켜져 있으면) 보수 줄, 재료비 줄 (재료비는 Auctionator 가격, 손님이 제공한 재료 제외)
---   (켜져 있으면) 집중 버튼과 마무리 재료 칸 (해당 제작법에 있을 때만)
+--   (켜져 있으면) 보수 줄
+--   (켜져 있으면) 재료비 줄 (Auctionator 가격, 손님이 제공한 재료 제외).
+--     같은 줄 오른쪽 끝에 마무리 재료 칸과 집중 버튼 (켜져 있고 해당 제작법에 있을 때만)
 -- 위치, 최소화 상태, 투명도, 표시 항목은 GatheredOrderButtonsDB에 저장되며 '/gob reset'(또는 '/gatheredorderbuttons reset')으로 초기화한다.
 -- 번역 글자는 Locales/*.lua 에서 채운다.
 local _, ns = ...
@@ -42,9 +43,10 @@ local CONCENTRATION_ICON = "Interface\\ICONS\\UI_Concentration"
 local FINISHING_ICON = "bags-icon-reagents"
 local ICON_INSET = 0.18  -- 아이콘을 버튼 각 변에서 띄울 비율
 local INFO_ROW_HEIGHT = 20  -- 보수/재료비 줄 높이
-local INFO_ICON_SIZE = 18  -- 보수 아이템 아이콘 크기
-local CHOICE_ICON_SIZE = 26  -- 집중 버튼과 마무리 재료 칸 크기
-local CHOICE_GROUP_GAP = 12  -- 집중 버튼과 마무리 재료 사이 간격
+local INFO_ICON_SIZE = 20  -- 보수 아이템 아이콘 크기
+local CHOICE_ICON_SIZE = 24  -- 집중 버튼과 마무리 재료 칸 크기
+local CHOICE_GROUP_GAP = 6  -- 마무리 재료 칸과 집중 버튼 사이 간격
+local COST_ICONS_GAP = 12  -- 재료비 금액과 오른쪽 아이콘들 사이 최소 간격
 local AUCTIONATOR_CALLER = "GatheredOrderButtons"  -- Auctionator API에 넘기는 호출자 이름
 local CONTENT_TOP = INSET + TITLE_HEIGHT  -- 버튼 영역이 시작되는 위치 (패널 위쪽 기준)
 local MINIMIZED_HEIGHT = CONTENT_TOP + INSET
@@ -117,7 +119,7 @@ local function DB()
 end
 
 -- 표시 항목을 켤지 여부. 저장값이 없으면(처음 설치했거나 초기화한 경우) 기본값을 쓴다
-local DEFAULT_SHOWN = { showRewards = true, showCost = false, showConcentration = false, showFinishing = false }
+local DEFAULT_SHOWN = { showRewards = false, showCost = false, showConcentration = false, showFinishing = false }
 local function IsItemOn(key)
     local saved = DB()[key]
     if saved == nil then return DEFAULT_SHOWN[key] end
@@ -178,7 +180,8 @@ end
 -- 손님이 제공한 재료 칸을 빼고, Auctionator에 저장된 가격으로 내가 부담할 재료비를 계산한다.
 -- Auctionator의 CalculateCraftCost와 같은 방식: 상점 가격이 있으면 상점 가격, 없으면 경매장 가격.
 -- 고른 재료는 고른 품질로, 아직 고르지 않은 필수 재료는 가장 싼 품질로 계산한다.
--- 돌려주는 값: 금액(계산할 수 없으면 nil), 가격을 모르는 재료가 있는지
+-- 저장된 가격이 없는 재료(귀속 마무리 재료 등)는 Auctionator처럼 0으로 친다.
+-- 돌려주는 값: 금액 (계산할 수 없으면 nil)
 local function CalculateOwnCost(ov)
     local api = Auctionator and Auctionator.API and Auctionator.API.v1
     local form = ov.OrderDetails and ov.OrderDetails.SchematicForm
@@ -192,7 +195,7 @@ local function CalculateOwnCost(ov)
     end
 
     local provided = ov.reagentSlotProvidedByCustomer or {}
-    local total, missing = 0, false
+    local total = 0
     for slotIndex, slot in ipairs(schematic.reagentSlotSchematics) do
         if #slot.reagents > 0 and not provided[slotIndex] then
             local selected = 0
@@ -204,7 +207,7 @@ local function CalculateOwnCost(ov)
                     local quantity = allocation and allocation:GetQuantity() or 0
                     if quantity > 0 then
                         local price = UnitPrice(reagent.itemID)
-                        if price then total = total + price * quantity else missing = true end
+                        if price then total = total + price * quantity end
                     end
                 end
             end
@@ -214,15 +217,11 @@ local function CalculateOwnCost(ov)
                     local price = reagent.itemID and UnitPrice(reagent.itemID)
                     if price and (not cheapest or price < cheapest) then cheapest = price end
                 end
-                if cheapest then
-                    total = total + cheapest * (slot.quantityRequired - selected)
-                else
-                    missing = true
-                end
+                if cheapest then total = total + cheapest * (slot.quantityRequired - selected) end
             end
         end
     end
-    return total, missing
+    return total
 end
 
 -- 초기화된 저장값을 패널에 바로 적용하는 함수 (패널을 만들 때 채움, '/gob reset'에서 사용)
@@ -263,30 +262,21 @@ local function NewChoiceButton(row, source)
     return b
 end
 
--- 집중 버튼과 마무리 재료 칸을 복제한 줄. 원래 화면의 '제작 세부 정보' 아래쪽을 그대로 따라간다.
--- row.Update(): 원래 상태를 반영하고, 줄의 구성이 바뀌어 패널을 다시 배치해야 하면 true
--- row.GetContentWidth(): 줄에 필요한 폭
-local function NewChoiceRow(parent, form)
-    local row = CreateFrame("Frame", nil, parent)
-    row:SetHeight(CHOICE_ICON_SIZE)
-    row:Hide()
-    row.Update = function() return false end
-    row.GetContentWidth = function() return 0 end
+-- 마무리 재료 칸과 집중 버튼을 복제한 아이콘 묶음. 원래 화면의 '제작 세부 정보' 아래쪽을 그대로 따라간다.
+-- 글자 없이 아이콘만 놓으며, 재료비 줄 오른쪽 끝에 붙는다 (위치는 패널에서 정한다).
+-- group.Update(): 원래 상태를 반영하고, 아이콘 구성이 바뀌어 패널을 다시 배치해야 하면 true
+local function NewChoiceGroup(parent, form)
+    local group = CreateFrame("Frame", nil, parent)
+    group:SetSize(1, CHOICE_ICON_SIZE)
+    group:Hide()
+    group.Update = function() return false end
     local choices = form and form.Details and form.Details.CraftingChoicesContainer
     local concentrate = choices and choices.ConcentrateContainer
     local finishing = choices and choices.FinishingReagentSlotContainer
     local toggle = concentrate and concentrate.ConcentrateToggleButton
-    if not (toggle and finishing) then return row end
+    if not (toggle and finishing) then return group end
 
-    local function NewLabel(text)
-        local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        label:SetText(text)
-        return label
-    end
-
-    local concLabel = NewLabel(PROFESSIONS_CRAFTING_CONCENTRATION_HEADER)
-    local concBtn = NewChoiceButton(row, toggle)
-    concBtn:SetPoint("LEFT", concLabel, "RIGHT", GAP_X, 0)
+    local concBtn = NewChoiceButton(group, toggle)
     concBtn.icon:SetTexture(CONCENTRATION_ICON)
     concBtn.checked = concBtn:CreateTexture(nil, "OVERLAY")
     concBtn.checked:SetAtlas("UI-HUD-ActionBar-IconFrame-Mouseover")
@@ -307,23 +297,21 @@ local function NewChoiceRow(parent, form)
         flyout:ClearAllPoints()
         flyout:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 5, 0)
         flyout:SetClampedToScreen(true)
-        flyout:SetFrameLevel(row:GetFrameLevel() + 100)  -- 패널 버튼들보다 위에 그린다
+        flyout:SetFrameLevel(group:GetFrameLevel() + 100)  -- 패널 버튼들보다 위에 그린다
     end)
     hooksecurefunc("CloseProfessionsItemFlyout", function() flyoutClosedAt = GetTime() end)
 
-    local finLabel = NewLabel(PROFESSIONS_CRAFTING_FINISHING_HEADER)
     local finBtns = {}
     local function GetFinishingButton(i)
         if finBtns[i] then return finBtns[i] end
-        local b = NewChoiceButton(row)
-        b:SetPoint("LEFT", i == 1 and finLabel or finBtns[i - 1], "RIGHT", GAP_X, 0)
+        local b = NewChoiceButton(group)
         b.plus = b:CreateTexture(nil, "OVERLAY")
         b.plus:SetAtlas("Professions-Slot-Plus")
         b.plus:SetSize(CHOICE_ICON_SIZE / 2, CHOICE_ICON_SIZE / 2)
         b.plus:SetPoint("CENTER")
         b.lock = b:CreateTexture(nil, "OVERLAY")
         b.lock:SetAtlas("AdventureMapIcon-Lock")
-        b.lock:SetSize(12, 16)
+        b.lock:SetSize(CHOICE_ICON_SIZE * 0.45, CHOICE_ICON_SIZE * 0.6)
         b.lock:SetPoint("CENTER")
         b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         b:SetScript("OnMouseDown", function(self)
@@ -361,8 +349,9 @@ local function NewChoiceRow(parent, form)
         b.lock:SetShown(overlay.LockedIcon:IsShown())
     end
 
+    -- 왼쪽부터 마무리 재료 칸들, 그다음 집중 버튼 순서로 놓는다
     local shownConc, shownCount
-    row.Update = function()
+    group.Update = function()
         local visible = choices:IsVisible()
         local showConc = visible and concentrate:IsShown() and IsItemOn("showConcentration")
         local slots = visible and finishing:IsShown() and IsItemOn("showFinishing") and form.reagentSlots
@@ -377,31 +366,28 @@ local function NewChoiceRow(parent, form)
 
         if showConc == shownConc and #slots == shownCount then return false end
         shownConc, shownCount = showConc, #slots
-        row:SetShown(showConc or #slots > 0)
-        concLabel:SetShown(showConc)
-        concBtn:SetShown(showConc)
-        finLabel:SetShown(#slots > 0)
-        for i, b in ipairs(finBtns) do b:SetShown(i <= #slots) end
-        concLabel:SetPoint("LEFT", HINT_INDENT_X, 0)
-        finLabel:ClearAllPoints()
-        if showConc then
-            finLabel:SetPoint("LEFT", concBtn, "RIGHT", CHOICE_GROUP_GAP, 0)
-        else
-            finLabel:SetPoint("LEFT", HINT_INDENT_X, 0)
+        local x = 0
+        for i, b in ipairs(finBtns) do
+            b:SetShown(i <= #slots)
+            if i <= #slots then
+                if i > 1 then x = x + GAP_X end
+                b:ClearAllPoints()
+                b:SetPoint("LEFT", x, 0)
+                x = x + CHOICE_ICON_SIZE
+            end
         end
+        concBtn:SetShown(showConc)
+        if showConc then
+            if #slots > 0 then x = x + CHOICE_GROUP_GAP end
+            concBtn:ClearAllPoints()
+            concBtn:SetPoint("LEFT", x, 0)
+            x = x + CHOICE_ICON_SIZE
+        end
+        group:SetWidth(math.max(x, 1))
+        group:SetShown(x > 0)
         return true
     end
-
-    row.GetContentWidth = function()
-        local width = HINT_INDENT_X
-        if shownConc then width = width + concLabel:GetStringWidth() + GAP_X + CHOICE_ICON_SIZE end
-        if (shownCount or 0) > 0 then
-            if shownConc then width = width + CHOICE_GROUP_GAP end
-            width = width + finLabel:GetStringWidth() + shownCount * (GAP_X + CHOICE_ICON_SIZE)
-        end
-        return width
-    end
-    return row
+    return group
 end
 
 local function CreatePanel(ov)
@@ -672,12 +658,15 @@ local function CreatePanel(ov)
     completeHint:Hide()
 
     local form = ov.OrderDetails and ov.OrderDetails.SchematicForm
-    local choiceRow = NewChoiceRow(content, form)
 
     -- 보수 줄: 의뢰인이 주는 돈(수수료 - 무역연합 몫 = '당신의 몫')과 아이템/화폐 보상
     local infoTop = -CONTENT_TOP - PADDING - 2 * BUTTON_HEIGHT - ROW_GAP
+    -- 2줄 아래 정보 영역(보수, 재료비 + 마무리 재료/집중). 위의 주문 버튼 영역과 나눠 두어,
+    -- 제작 완료 화면에서는 이 영역만 통째로 숨긴다.
+    local infoArea = CreateFrame("Frame", nil, content)
+    infoArea:SetAllPoints()
     local function NewInfoRow(label)
-        local row = CreateFrame("Frame", nil, content)
+        local row = CreateFrame("Frame", nil, infoArea)
         row:SetHeight(INFO_ROW_HEIGHT)
         row.label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         row.label:SetPoint("LEFT", HINT_INDENT_X, 0)
@@ -688,6 +677,8 @@ local function CreatePanel(ov)
     end
     local rewardRow = NewInfoRow(L.REWARD_LABEL)
     local costRow = NewInfoRow(L.COST_LABEL)
+    local choiceGroup = NewChoiceGroup(costRow, form)
+    choiceGroup:SetPoint("RIGHT")
 
     -- 보수 아이템/화폐 아이콘. 필요한 만큼만 만들어 다시 쓴다
     local rewardIcons = {}
@@ -737,17 +728,22 @@ local function CreatePanel(ov)
 
     -- 재료비 줄: Auctionator가 없거나 계산 중 오류가 나면 '불러올 수 없음'
     local function UpdateCost()
-        local ok, total, missing = pcall(CalculateOwnCost, ov)
+        local ok, total = pcall(CalculateOwnCost, ov)
         if ok and total then
-            costRow.value:SetText(MoneyText(total) .. (missing and " " .. L.COST_PARTIAL or ""))
+            costRow.value:SetText(MoneyText(total))
         else
             costRow.value:SetText(L.COST_UNAVAILABLE)
         end
     end
 
     local function RowWidth(row)
-        local width = HINT_INDENT_X + row.label:GetStringWidth() + GAP_X + row.value:GetStringWidth()
-        if row == rewardRow then
+        local width = 0
+        if row.label:IsShown() then
+            width = HINT_INDENT_X + row.label:GetStringWidth() + GAP_X + row.value:GetStringWidth()
+        end
+        if row == costRow and choiceGroup:IsShown() then
+            width = width + (width > 0 and COST_ICONS_GAP or 0) + choiceGroup:GetWidth()
+        elseif row == rewardRow then
             for _, b in ipairs(rewardIcons) do
                 if b:IsShown() then width = width + GAP_X + INFO_ICON_SIZE end
             end
@@ -760,9 +756,13 @@ local function CreatePanel(ov)
         local craftWidth = skipBtn:GetWidth() + GAP_X + normalBtn:GetWidth()
         local widest = math.max(craftWidth, backBtn:GetWidth(), startBtn:GetWidth(),
             releaseBtn:GetWidth(), completeBtn:GetWidth(), completeHint:GetStringWidth() + HINT_INDENT_X)
-        if choiceRow:IsShown() then widest = math.max(widest, choiceRow.GetContentWidth()) end
-        if rewardRow:IsShown() then widest = math.max(widest, RowWidth(rewardRow)) end
-        if costRow:IsShown() then widest = math.max(widest, RowWidth(costRow)) end
+        -- IsVisible이 아니라 표시 플래그로 판단한다: 최소화 중(버튼 영역이 숨겨진 상태)에 계산해도
+        -- 펼쳤을 때의 폭이 나와야 하기 때문
+        if infoArea:IsShown() then
+            for _, row in ipairs({ rewardRow, costRow }) do
+                if row:IsShown() then widest = math.max(widest, RowWidth(row)) end
+            end
+        end
         -- 제목 줄에는 애드온 이름 오른쪽에 표시 항목/투명도/최소화/닫기 버튼 자리가 필요하다
         local titleWidth = title:GetStringWidth() + GAP_X + (CORNER_BUTTON_SIZE + CORNER_GAP) * 4
         local panelWidth = math.max(widest + PADDING * 2, titleWidth + PADDING + INSET)
@@ -778,6 +778,7 @@ local function CreatePanel(ov)
         return SetTextFit(dst, src:GetText())
     end
 
+    local shownCompleted  -- 마지막으로 줄을 배치할 때 제작 완료 화면이었는지
     local sync = CreateFrame("Frame", nil, content)
     sync:SetScript("OnUpdate", function()
         -- '뒤로'와 '주문 취소'는 같은 칸이므로 겹치지 않게 '주문 취소'를 우선한다
@@ -795,22 +796,31 @@ local function CreatePanel(ov)
         skipBtn:SetShown(craftShown)
         skipBtn:SetEnabled(normalBtn:IsEnabled())
 
-        if choiceRow.Update() then
+        -- 제작 완료 화면으로 넘어가거나 돌아오면 정보 영역을 숨기거나 다시 보여준다
+        local completed = completeBtn:IsShown()
+        if choiceGroup.Update() or completed ~= shownCompleted then
             refreshInfo()  -- 줄이 생기거나 사라졌으므로 아래 줄들과 패널 크기까지 다시 맞춘다
         elseif changed then
             Layout()
         end
     end)
 
-    -- 2줄 아래에 놓이는 줄(보수, 재료비, 집중/마무리 재료)의 표시 여부, 위치, 내용을 맞추고 패널 크기를 다시 계산한다
+    -- 2줄 아래에 놓이는 줄(보수, 재료비 + 마무리 재료/집중)의 표시 여부, 위치, 내용을 맞추고 패널 크기를 다시 계산한다.
+    -- 재료비를 꺼도 마무리 재료/집중 아이콘이 있으면 재료비 줄 자리에 아이콘만 남는다.
+    -- 제작 완료 화면('주문 완료' 버튼만 남은 상태)에서는 정보 영역 전체를 숨긴다.
     refreshInfo = function()
+        shownCompleted = completeBtn:IsShown()
+        infoArea:SetShown(not shownCompleted)
         local showRewards, showCost = IsItemOn("showRewards"), IsItemOn("showCost")
-        choiceRow.Update()
+        choiceGroup.Update()
+        local showChoices = choiceGroup:IsShown()
         rewardRow:SetShown(showRewards)
-        costRow:SetShown(showCost)
+        costRow:SetShown(showCost or showChoices)
+        costRow.label:SetShown(showCost)
+        costRow.value:SetShown(showCost)
         local y = infoTop
-        for _, row in ipairs({ rewardRow, costRow, choiceRow }) do
-            if row:IsShown() then
+        for _, row in ipairs({ rewardRow, costRow }) do
+            if infoArea:IsShown() and row:IsShown() then
                 y = y - ROW_GAP
                 row:ClearAllPoints()
                 row:SetPoint("TOPLEFT", PADDING, y)

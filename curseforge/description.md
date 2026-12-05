@@ -20,7 +20,7 @@ I made this addon because moving my mouse between the Start Order, Create and Co
 - Reward: the money you receive (the same amount as Your Cut) and any item or currency rewards.
 - Mats: the cost of the reagents you supply, leaving out the ones the customer provides. This needs Auctionator, which is optional.
 - Concentration and finishing reagents: toggle Concentration and pick finishing reagents from the panel, for recipes that have them.
-- The + button shows or hides Reward, Mats, Concentration and finishing reagents. Only Reward is shown by default.
+- The + button shows or hides Reward, Mats, Concentration and finishing reagents. All of them are hidden by default.
 - Other title bar buttons: opacity (10-100%), minimize and close. A closed panel reappears the next time the order view opens.
 - Panel position, minimize state, opacity and display settings are saved.
 - Tooltips from the original buttons, such as why crafting is unavailable, also appear on the panel buttons.
@@ -45,7 +45,7 @@ Mats is calculated from the prices saved by Auctionator, through its public API.
 
 - Vendor prices are used where available, otherwise the last auction price Auctionator saw. The amount is only as current as your last scan or search.
 - Reagents you have selected are priced at that quality. Required reagents you have not selected yet are priced at the cheapest quality.
-- If some reagents have no saved price, the amount is followed by "(some prices missing)".
+- Reagents with no saved price, such as soulbound finishing reagents, count as 0.
 - If Auctionator is not installed or its prices cannot be read, the line shows "Price unavailable". Everything else works without it.
 
 ### Important: about "Create (No Confirm)"
@@ -76,7 +76,7 @@ NPC 손님 의뢰를 처리하면서 주문 시작, 제작, 주문 완료 버튼
 - 보수: 받는 돈('당신의 몫'과 같은 금액)과 아이템·화폐 보상을 보여 줍니다.
 - 순 재료비: 손님이 제공한 재료를 빼고, 내가 부담하는 재료의 비용을 보여 줍니다. Auctionator가 필요하며, 설치는 선택 사항입니다.
 - 집중, 마무리 재료: 해당 제작법이면 패널에서 집중을 켜고 끄거나 마무리 재료를 고를 수 있습니다.
-- + 버튼으로 보수, 순 재료비, 집중, 마무리 재료를 각각 켜고 끌 수 있습니다. 처음에는 보수만 표시됩니다.
+- + 버튼으로 보수, 순 재료비, 집중, 마무리 재료를 각각 켜고 끌 수 있습니다. 처음에는 모두 꺼져 있습니다.
 - 그 밖의 제목 줄 버튼: 투명도(10-100%), 최소화, 닫기. 닫은 패널은 다음에 주문 제작 화면이 열릴 때 다시 나타납니다.
 - 패널 위치, 최소화 상태, 투명도, 표시 설정은 저장됩니다.
 - 제작할 수 없는 이유 같은 원래 버튼의 툴팁이 패널 버튼에도 표시됩니다.
@@ -101,7 +101,7 @@ NPC 손님 의뢰를 처리하면서 주문 시작, 제작, 주문 완료 버튼
 
 - 상점 가격이 있으면 상점 가격을, 없으면 Auctionator가 마지막으로 본 경매장 가격을 사용합니다. 마지막으로 검색하거나 스캔한 시점의 가격입니다.
 - 선택한 재료는 그 품질의 가격으로, 아직 선택하지 않은 필수 재료는 가장 싼 품질의 가격으로 계산합니다.
-- 저장된 가격이 없는 재료가 있으면 금액 뒤에 "(일부 가격 없음)"이 붙습니다.
+- 귀속 마무리 재료처럼 저장된 가격이 없는 재료는 0으로 계산합니다.
 - Auctionator가 없거나 가격을 읽을 수 없으면 "불러올 수 없음"으로 표시됩니다. 나머지 기능은 Auctionator 없이도 동작합니다.
 
 ### 주의: '제작 (확인 생략)'에 대해

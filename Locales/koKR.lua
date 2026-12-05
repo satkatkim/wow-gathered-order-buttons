@@ -11,7 +11,6 @@ L.SLASH_USAGE = "GatheredOrderButtons: /gob reset (또는 /gatheredorderbuttons 
 L.REWARD_LABEL = "보수:"
 L.COST_LABEL = "순 재료비:"
 L.COST_UNAVAILABLE = "불러올 수 없음"
-L.COST_PARTIAL = "(일부 가격 없음)"
 L.TOGGLE_MENU = "표시할 항목 선택"
 L.TOGGLE_CONCENTRATION = "집중 표시 켜기/끄기"
 L.TOGGLE_FINISHING = "마무리 재료 표시 켜기/끄기"
