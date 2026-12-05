@@ -46,7 +46,7 @@ Mats is calculated from the prices saved by Auctionator, through its public API.
 - Vendor prices are used where available, otherwise the last auction price Auctionator saw. The amount is only as current as your last scan or search.
 - Reagents you have selected are priced at that quality. Required reagents you have not selected yet are priced at the cheapest quality.
 - Reagents with no saved price, such as soulbound finishing reagents, count as 0.
-- If Auctionator is not installed or its prices cannot be read, the line shows "Price unavailable". Everything else works without it.
+- If Auctionator is not installed or its prices cannot be read, the line shows "Unavailable". Everything else works without it.
 
 ### Important: about "Create (No Confirm)"
 
@@ -102,7 +102,7 @@ NPC 손님 의뢰를 처리하면서 주문 시작, 제작, 주문 완료 버튼
 - 상점 가격이 있으면 상점 가격을, 없으면 Auctionator가 마지막으로 본 경매장 가격을 사용합니다. 마지막으로 검색하거나 스캔한 시점의 가격입니다.
 - 선택한 재료는 그 품질의 가격으로, 아직 선택하지 않은 필수 재료는 가장 싼 품질의 가격으로 계산합니다.
 - 귀속 마무리 재료처럼 저장된 가격이 없는 재료는 0으로 계산합니다.
-- Auctionator가 없거나 가격을 읽을 수 없으면 "불러올 수 없음"으로 표시됩니다. 나머지 기능은 Auctionator 없이도 동작합니다.
+- Auctionator가 없거나 가격을 읽을 수 없으면 "확인 불가"로 표시됩니다. 나머지 기능은 Auctionator 없이도 동작합니다.
 
 ### 주의: '제작 (확인 생략)'에 대해
 

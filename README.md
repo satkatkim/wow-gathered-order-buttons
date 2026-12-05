@@ -38,7 +38,7 @@ I made this addon because moving my mouse back and forth between the Start Order
 - Vendor prices are used where available, otherwise the last auction price Auctionator saw. The amount is only as current as your last scan or search.
 - Reagents you have selected are priced at that quality. Required reagents you have not selected yet are priced at the cheapest quality.
 - Reagents with no saved price, such as soulbound finishing reagents, count as 0.
-- If Auctionator is not installed or its prices cannot be read, the line shows "Price unavailable". Everything else works without it.
+- If Auctionator is not installed or its prices cannot be read, the line shows "Unavailable". Everything else works without it.
 
 ## ⚠ Use "Create (No Confirm)" with care
 
@@ -77,7 +77,7 @@ NPC 손님 의뢰를 처리하면서 주문 시작, 제작, 주문 완료 버튼
 - 1줄: **뒤로** → 주문 시작 후 **주문 취소**
 - 2줄: **주문 시작** → **제작 (확인 생략) | 제작** → **주문 완료** 순서로 같은 줄에서 바뀝니다.
 - **보수:** 받는 돈('당신의 몫'과 같은 금액)과 아이템·화폐 보상을 보여 줍니다.
-- **순 재료비:** 손님이 제공한 재료를 빼고, 내가 부담하는 재료의 비용을 보여 줍니다. 별도 애드온인 Auctionator(선택 사항)에 저장된 가격을 사용하며, Auctionator가 없거나 가격을 읽을 수 없으면 "불러올 수 없음"으로 표시됩니다. 나머지 기능은 Auctionator 없이도 동작합니다.
+- **순 재료비:** 손님이 제공한 재료를 빼고, 내가 부담하는 재료의 비용을 보여 줍니다. plusmouse와 Borjamacare가 만든 별도 애드온 Auctionator(선택 사항)에 저장된 가격을 사용하며, Auctionator가 없거나 가격을 읽을 수 없으면 "확인 불가"로 표시됩니다. 나머지 기능은 Auctionator 없이도 동작합니다.
 - **집중, 마무리 재료:** 해당 제작법이면 패널에서 집중을 켜고 끄거나 마무리 재료를 고를 수 있습니다.
 - 제목 줄의 **+** 버튼으로 보수, 순 재료비, 집중, 마무리 재료를 각각 켜고 끌 수 있습니다. 처음에는 모두 꺼져 있습니다.
 - 제목 줄의 나머지 버튼으로 투명도(10–100%) 조절, 최소화, 닫기를 할 수 있습니다.

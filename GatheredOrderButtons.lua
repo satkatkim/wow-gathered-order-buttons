@@ -726,7 +726,7 @@ local function CreatePanel(ov)
         for i = #rewards + 1, #rewardIcons do rewardIcons[i]:Hide() end
     end
 
-    -- 재료비 줄: Auctionator가 없거나 계산 중 오류가 나면 '불러올 수 없음'
+    -- 재료비 줄: Auctionator가 없거나 계산 중 오류가 나면 '확인 불가'
     local function UpdateCost()
         local ok, total = pcall(CalculateOwnCost, ov)
         if ok and total then
