@@ -6,6 +6,7 @@
 ## Author: SatkatKim
 ## Version: 2.0.1
 ## SavedVariables: GatheredOrderButtonsDB
+## OptionalDeps: Auctionator
 
 Locales/enUS.lua
 Locales/koKR.lua

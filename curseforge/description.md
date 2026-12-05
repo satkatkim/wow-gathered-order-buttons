@@ -17,8 +17,12 @@ I made this addon because moving my mouse between the Start Order, Create and Co
 - Second row: Start Order, then Create (No Confirm) and Create, then Complete Order. Each step starts from the same left edge, so you barely need to move your mouse.
   - Create: same as the default Create button, including the confirmation popup.
   - Create (No Confirm): for faster crafting. It crafts and automatically accepts the confirmation popup.
-- Title bar buttons: opacity (10-100%), minimize and close. A closed panel reappears the next time the order view opens.
-- Panel position, minimize state and opacity are saved.
+- Reward: the money you receive (the same amount as Your Cut) and any item or currency rewards.
+- Mats: the cost of the reagents you supply, leaving out the ones the customer provides. This needs Auctionator, which is optional.
+- Concentration and finishing reagents: toggle Concentration and pick finishing reagents from the panel, for recipes that have them.
+- The + button shows or hides Reward, Mats, Concentration and finishing reagents. All of them are hidden by default.
+- Other title bar buttons: opacity (10-100%), minimize and close. A closed panel reappears the next time the order view opens.
+- Panel position, minimize state, opacity and display settings are saved.
 - Tooltips from the original buttons, such as why crafting is unavailable, also appear on the panel buttons.
 - The original Blizzard buttons stay where they are.
 - The panel is drawn above other windows, such as your bags, where they overlap.
@@ -33,7 +37,16 @@ I made this addon because moving my mouse between the Start Order, Create and Co
 
 ### Slash command
 
-`/gob reset` or `/gatheredorderbuttons reset` restores the default panel position, minimize state and opacity.
+`/gob reset` or `/gatheredorderbuttons reset` restores the default panel position, minimize state, opacity and display settings.
+
+### Reagent cost and Auctionator
+
+Mats is calculated from the prices saved by Auctionator, through its public API. Auctionator is a separate addon by plusmouse and Borjamacare. It is not included here, and this addon is not affiliated with it.
+
+- Vendor prices are used where available, otherwise the last auction price Auctionator saw. The amount is only as current as your last scan or search.
+- Reagents you have selected are priced at that quality. Required reagents you have not selected yet are priced at the cheapest quality.
+- Reagents with no saved price, such as soulbound finishing reagents, count as 0.
+- If Auctionator is not installed or its prices cannot be read, the line shows "Price unavailable". Everything else works without it.
 
 ### Important: about "Create (No Confirm)"
 
@@ -60,8 +73,12 @@ NPC 손님 의뢰를 처리하면서 주문 시작, 제작, 주문 완료 버튼
 - 둘째 줄: 주문 시작, 그다음 제작 (확인 생략)과 제작, 그다음 주문 완료. 단계마다 왼쪽 끝이 같아서 마우스를 거의 움직이지 않아도 됩니다.
   - 제작: 기본 '제작' 버튼과 같습니다. 확인 팝업도 그대로 뜹니다.
   - 제작 (확인 생략): 빠른 제작용입니다. 제작하면서 확인 팝업을 자동으로 수락합니다.
-- 제목 줄 버튼: 투명도(10-100%), 최소화, 닫기. 닫은 패널은 다음에 주문 제작 화면이 열릴 때 다시 나타납니다.
-- 패널 위치, 최소화 상태, 투명도는 저장됩니다.
+- 보수: 받는 돈('당신의 몫'과 같은 금액)과 아이템·화폐 보상을 보여 줍니다.
+- 순 재료비: 손님이 제공한 재료를 빼고, 내가 부담하는 재료의 비용을 보여 줍니다. Auctionator가 필요하며, 설치는 선택 사항입니다.
+- 집중, 마무리 재료: 해당 제작법이면 패널에서 집중을 켜고 끄거나 마무리 재료를 고를 수 있습니다.
+- + 버튼으로 보수, 순 재료비, 집중, 마무리 재료를 각각 켜고 끌 수 있습니다. 처음에는 모두 꺼져 있습니다.
+- 그 밖의 제목 줄 버튼: 투명도(10-100%), 최소화, 닫기. 닫은 패널은 다음에 주문 제작 화면이 열릴 때 다시 나타납니다.
+- 패널 위치, 최소화 상태, 투명도, 표시 설정은 저장됩니다.
 - 제작할 수 없는 이유 같은 원래 버튼의 툴팁이 패널 버튼에도 표시됩니다.
 - 블리자드 기본 버튼은 원래 자리에 그대로 있습니다.
 - 가방 같은 다른 창과 겹치면 패널이 그 위에 표시됩니다.
@@ -76,7 +93,16 @@ NPC 손님 의뢰를 처리하면서 주문 시작, 제작, 주문 완료 버튼
 
 ### 명령어
 
-`/gob reset` 또는 `/gatheredorderbuttons reset`을 입력하면 패널 위치, 최소화 상태, 투명도가 기본값으로 돌아갑니다.
+`/gob reset` 또는 `/gatheredorderbuttons reset`을 입력하면 패널 위치, 최소화 상태, 투명도, 표시 설정이 기본값으로 돌아갑니다.
+
+### 순 재료비와 Auctionator
+
+순 재료비는 Auctionator에 저장된 가격을 공개 API로 읽어 계산합니다. Auctionator는 plusmouse와 Borjamacare가 만든 별도 애드온입니다. 이 애드온에 포함되어 있지 않으며, 서로 제휴 관계도 아닙니다.
+
+- 상점 가격이 있으면 상점 가격을, 없으면 Auctionator가 마지막으로 본 경매장 가격을 사용합니다. 마지막으로 검색하거나 스캔한 시점의 가격입니다.
+- 선택한 재료는 그 품질의 가격으로, 아직 선택하지 않은 필수 재료는 가장 싼 품질의 가격으로 계산합니다.
+- 귀속 마무리 재료처럼 저장된 가격이 없는 재료는 0으로 계산합니다.
+- Auctionator가 없거나 가격을 읽을 수 없으면 "불러올 수 없음"으로 표시됩니다. 나머지 기능은 Auctionator 없이도 동작합니다.
 
 ### 주의: '제작 (확인 생략)'에 대해
 
