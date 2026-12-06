@@ -10,4 +10,13 @@
 
 Locales/enUS.lua
 Locales/koKR.lua
+Constants.lua
+Core.lua
+Cost.lua
+Widgets.lua
+Choices.lua
+Layout.lua
+Settings.lua
+Appearance.lua
+Panel.lua
 GatheredOrderButtons.lua
